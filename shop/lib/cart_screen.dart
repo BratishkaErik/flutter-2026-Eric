@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shop/main.dart';
+
+import 'models/book.dart';
 
 class CartScreen extends StatelessWidget {
   final List<Book> items;
