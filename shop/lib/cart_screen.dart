@@ -21,10 +21,19 @@ class CartScreen extends StatelessWidget {
                     final book = cart.items[i];
                     return ListTile(
                       title: Text(book.title),
-                      subtitle: Text('${book.price} ₸'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => cart.remove(book),
+                      subtitle: Text('${book.price} ₸  ×${cart.qtyOf(book)}'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.add),
+                            onPressed: () => cart.increment(book),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: () => cart.remove(book),
+                          ),
+                        ],
                       ),
                     );
                   },

@@ -3,31 +3,41 @@ import 'package:flutter/foundation.dart';
 import 'book.dart';
 
 class Cart extends ChangeNotifier {
-  final List<Book> _items = [];
+  final Map<Book, int> _qty = {};
 
-  List<Book> get items => List.unmodifiable(_items);
+  List<Book> get items => _qty.keys.toList();
 
-  int get count => _items.length;
+  int get count => _qty.length;
 
-  int get total => _items.fold(0, (sum, b) => sum + b.price);
+  int qtyOf(Book b) => _qty[b] ?? 0;
+
+  void increment(Book b) {
+    _qty[b] = (_qty[b] ?? 0) + 1;
+    notifyListeners();
+  }
+
+  int get total => _qty.entries.fold(
+    0,
+    (sum, entry) => sum + (entry.key.price * entry.value),
+  );
 
   bool add(Book b) {
-    if (_items.contains(b)) {
+    if (_qty.containsKey(b)) {
       return false;
     } else {
-      _items.add(b);
+      _qty[b] = 1;
       notifyListeners();
       return true;
     }
   }
 
   void remove(Book b) {
-    _items.remove(b);
+    _qty.remove(b);
     notifyListeners();
   }
 
   void clear() {
-    _items.clear();
+    _qty.clear();
     notifyListeners();
   }
 }

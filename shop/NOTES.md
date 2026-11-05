@@ -20,3 +20,9 @@ row The Navigator Is a Stack
 row Forms That Validate Themselves
 row Put It High, Subscribe Low
 ```
+
+## Level 4: Scope — select vs watch
+
+### Badge Rebuild Count on pressing '+' 3 times in Cart:
+- With `watch`: `badge build` printed **3 times**.
+- With `select`: `badge build` printed **0 times**.
