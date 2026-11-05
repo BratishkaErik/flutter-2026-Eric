@@ -26,8 +26,18 @@ class BooksScreen extends StatelessWidget {
             trailing: inCart
                 ? const Text("Added")
                 : OutlinedButton(
-                    child: Text("Add"),
-                    onPressed: () => context.read<Cart>().add(book),
+                    child: const Text("Add"),
+                    onPressed: () {
+                      final ok = context.read<Cart>().add(book);
+                      if (ok) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Added "${book.title}"'),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      }
+                    },
                   ),
           );
         },
