@@ -1,7 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+import 'package:users_api/core/api/api_client.dart';
+import 'package:users_api/features/users/user_repository.dart';
+import 'package:users_api/features/users/users_model.dart';
+import 'package:users_api/features/users/users_screen.dart';
 
 void main() {
-  runApp(const App());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) =>
+          UsersModel(UserRepository(ApiClient(http.Client())))..load(),
+      child: const App(),
+    ),
+  );
 }
 
 class App extends StatelessWidget {
@@ -9,8 +21,13 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Users API'))),
+    return MaterialApp(
+      title: 'Users API',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      ),
+      home: const UsersScreen(),
     );
   }
 }
