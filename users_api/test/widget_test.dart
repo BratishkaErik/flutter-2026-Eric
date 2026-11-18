@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -50,5 +51,58 @@ void main() {
 
     expect(find.text('Leanne Graham'), findsOneWidget);
     expect(find.text('Sincere@april.biz • Gwenborough'), findsOneWidget);
+  });
+
+  testWidgets('New user form validates and creates user', (
+    WidgetTester tester,
+  ) async {
+    final client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response('[]', 200);
+      }
+      return http.Response('''
+      {
+        "id": 11,
+        "name": "John Doe",
+        "username": "johndoe",
+        "email": "john@example.com",
+        "phone": "123-456-7890",
+        "address": {
+          "street": "Main St",
+          "suite": "Apt 1",
+          "city": "Metropolis",
+          "zipcode": "12345",
+          "geo": {"lat": "0.0", "lng": "0.0"}
+        },
+        "company": {
+          "name": "Default Co",
+          "catchPhrase": "Innovation first"
+        }
+      }
+      ''', 201);
+    });
+
+    final model = UsersModel(UserRepository(ApiClient(client)))..load();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(value: model, child: const App()),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'John Doe');
+    await tester.enterText(find.byType(TextFormField).at(1), 'johndoe');
+    await tester.enterText(
+      find.byType(TextFormField).at(2),
+      'john@example.com',
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('John Doe'), findsOneWidget);
   });
 }
