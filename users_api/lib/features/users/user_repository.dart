@@ -4,18 +4,23 @@ import 'package:http/http.dart' as http;
 import 'package:users_api/core/api/api_client.dart';
 import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/users/user.dart';
+import 'package:users_api/features/users/users_cache.dart';
+
+typedef UsersResult = ({List<User> items, bool fromCache});
 
 class UserRepository {
   final ApiClient _api;
+  final UsersCache? cache;
 
-  UserRepository(this._api);
+  UserRepository(this._api, {this.cache});
 
   UserRepository.withClient(
     http.Client client, {
     String host = 'jsonplaceholder.typicode.com',
+    this.cache,
   }) : _api = ApiClient(client, host: host);
 
-  Future<List<User>> getAll() async {
+  Future<List<User>> _fetchAll() async {
     final uri = Uri.https(_api.host, '/users');
     final data = await _api.get(uri);
     try {
@@ -25,6 +30,18 @@ class UserRepository {
           .toList();
     } on TypeError catch (e) {
       throw BadResponseException('users: $e');
+    }
+  }
+
+  Future<UsersResult> getAll() async {
+    try {
+      final fresh = await _fetchAll();
+      await cache?.save(fresh);
+      return (items: fresh, fromCache: false);
+    } on NoConnectionException {
+      final saved = await cache?.load();
+      if (saved == null) rethrow;
+      return (items: saved, fromCache: true);
     }
   }
 

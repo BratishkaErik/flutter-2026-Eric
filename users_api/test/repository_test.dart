@@ -42,10 +42,11 @@ void main() {
     });
 
     final repo = UserRepository(ApiClient(client));
-    final users = await repo.getAll();
+    final result = await repo.getAll();
 
-    expect(users.length, equals(1));
-    expect(users.first.name, equals('Leanne Graham'));
+    expect(result.items.length, equals(1));
+    expect(result.items.first.name, equals('Leanne Graham'));
+    expect(result.fromCache, isFalse);
   });
 
   test('getById throws NotFoundException on 404', () async {

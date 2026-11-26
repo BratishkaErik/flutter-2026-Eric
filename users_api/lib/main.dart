@@ -10,6 +10,7 @@ import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/auth/login_screen.dart';
 import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/users/user_repository.dart';
+import 'package:users_api/features/users/users_cache.dart';
 import 'package:users_api/features/users/users_model.dart';
 import 'package:users_api/features/users/users_screen.dart';
 
@@ -24,6 +25,7 @@ Future<void> main() async {
   final token = await store.readToken();
 
   final api = ApiClient(http.Client(), store: store);
+  final cache = UsersCache();
 
   runApp(
     MultiProvider(
@@ -36,7 +38,7 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(
           create: (_) {
-            final model = UsersModel(UserRepository(api));
+            final model = UsersModel(UserRepository(api, cache: cache));
             unawaited(model.load());
             return model;
           },

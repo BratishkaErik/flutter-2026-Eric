@@ -6,6 +6,7 @@ import 'package:users_api/features/settings/settings_screen.dart';
 import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/user_detail_screen.dart';
 import 'package:users_api/features/users/users_model.dart';
+import 'package:users_api/features/users/widgets/offline_banner.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -48,26 +49,33 @@ class UsersScreen extends StatelessWidget {
             onPressed: () => _openNewUserForm(context),
             child: const Icon(Icons.add),
           ),
-          body: RefreshIndicator(
-            onRefresh: m.load,
-            child: ListView.separated(
-              itemCount: visibleUsers.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final user = visibleUsers[index];
-                return ListTile(
-                  title: Text(user.name),
-                  subtitle: Text('${user.email} • ${user.address.city}'),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => UserDetailScreen(user: user),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+          body: Column(
+            children: [
+              if (m.fromCache) OfflineBanner(onRetry: m.load),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: m.load,
+                  child: ListView.separated(
+                    itemCount: visibleUsers.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final user = visibleUsers[index];
+                      return ListTile(
+                        title: Text(user.name),
+                        subtitle: Text('${user.email} • ${user.address.city}'),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => UserDetailScreen(user: user),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         );
 
