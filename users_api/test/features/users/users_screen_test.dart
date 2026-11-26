@@ -43,7 +43,7 @@ void main() {
       ''', 200);
     });
 
-    final model = UsersModel(UserRepository(ApiClient(client)));
+    final model = UsersModel(HttpUserRepository(ApiClient(client)));
     await model.load();
     final settings = SettingsModel(null, dark: false);
     final auth = AuthModel(null, initialToken: 'tok_test');
@@ -94,7 +94,7 @@ void main() {
       ''', 201);
     });
 
-    final model = UsersModel(UserRepository(ApiClient(client)));
+    final model = UsersModel(HttpUserRepository(ApiClient(client)));
     await model.load();
     final settings = SettingsModel(null, dark: false);
     final auth = AuthModel(null, initialToken: 'tok_test');

@@ -25,6 +25,8 @@ Future<void> main() async {
 
   final api = ApiClient.create(store: store);
   final cache = UsersCache();
+  final UserRepository repo = HttpUserRepository(api, cache: cache);
+  // final UserRepository repo = FakeUserRepository();
 
   runApp(
     MultiProvider(
@@ -37,7 +39,7 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(
           create: (_) {
-            final model = UsersModel(UserRepository(api, cache: cache));
+            final model = UsersModel(repo);
             unawaited(model.load());
             return model;
           },

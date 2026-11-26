@@ -41,7 +41,7 @@ void main() {
       return http.Response('[$sampleUserJson]', 200);
     });
 
-    final repo = UserRepository(ApiClient(client));
+    final repo = HttpUserRepository(ApiClient(client));
     final result = await repo.getAll();
 
     expect(result.items.length, equals(1));
@@ -54,7 +54,7 @@ void main() {
       return http.Response('{}', 404);
     });
 
-    final repo = UserRepository(ApiClient(client));
+    final repo = HttpUserRepository(ApiClient(client));
     expect(() => repo.getById(999), throwsA(isA<NotFoundException>()));
   });
 
@@ -63,7 +63,7 @@ void main() {
       return http.Response('Unauthorized', 401);
     });
 
-    final repo = UserRepository(ApiClient(client));
+    final repo = HttpUserRepository(ApiClient(client));
     expect(() => repo.getAll(), throwsA(isA<UnauthorizedException>()));
   });
 
@@ -72,7 +72,7 @@ void main() {
       return http.Response('Server Error', 500);
     });
 
-    final repo = UserRepository(ApiClient(client));
+    final repo = HttpUserRepository(ApiClient(client));
     expect(() => repo.getAll(), throwsA(isA<ServerException>()));
   });
 
@@ -81,7 +81,7 @@ void main() {
       return http.Response('invalid json', 200);
     });
 
-    final repo = UserRepository(ApiClient(client));
+    final repo = HttpUserRepository(ApiClient(client));
     expect(() => repo.getAll(), throwsA(isA<BadResponseException>()));
   });
 
@@ -94,7 +94,7 @@ void main() {
       return http.Response(jsonEncode(body), 201);
     });
 
-    final repo = UserRepository(ApiClient(client));
+    final repo = HttpUserRepository(ApiClient(client));
     const draft = User(
       id: 0,
       name: 'New User',
