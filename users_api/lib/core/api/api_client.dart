@@ -19,6 +19,9 @@ class ApiClient {
     this.host = 'jsonplaceholder.typicode.com',
   });
 
+  ApiClient.create({this.store, this.host = 'jsonplaceholder.typicode.com'})
+    : _client = http.Client();
+
   Future<Map<String, String>> _headers([Map<String, String>? extra]) async {
     return {
       'Accept': 'application/json',
