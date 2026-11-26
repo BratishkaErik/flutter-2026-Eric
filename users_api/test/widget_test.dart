@@ -41,7 +41,8 @@ void main() {
       ''', 200);
     });
 
-    final model = UsersModel(UserRepository(ApiClient(client)))..load();
+    final model = UsersModel(UserRepository(ApiClient(client)));
+    await model.load();
 
     await tester.pumpWidget(
       ChangeNotifierProvider.value(value: model, child: const App()),
@@ -82,7 +83,8 @@ void main() {
       ''', 201);
     });
 
-    final model = UsersModel(UserRepository(ApiClient(client)))..load();
+    final model = UsersModel(UserRepository(ApiClient(client)));
+    await model.load();
 
     await tester.pumpWidget(
       ChangeNotifierProvider.value(value: model, child: const App()),
