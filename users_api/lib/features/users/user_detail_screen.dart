@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/users/user.dart';
 
 class UserDetailScreen extends StatelessWidget {
@@ -97,6 +101,22 @@ class UserDetailScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.copy),
+              label: const Text('Copy token to clipboard'),
+              onPressed: () async {
+                final token = context.read<AuthModel>().token ?? '';
+                await Clipboard.setData(ClipboardData(text: token));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Token copied to clipboard')),
+                  );
+                }
+              },
+            ),
+          ],
         ],
       ),
     );

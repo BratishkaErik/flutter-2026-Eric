@@ -6,14 +6,26 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:users_api/core/api/api_exception.dart';
+import 'package:users_api/core/storage/secure_store.dart';
 
 class ApiClient {
   final http.Client _client;
+  final SecureStore? store;
   final String host;
 
-  ApiClient(this._client, {this.host = 'jsonplaceholder.typicode.com'});
+  ApiClient(
+    this._client, {
+    this.store,
+    this.host = 'jsonplaceholder.typicode.com',
+  });
 
-  Map<String, String> get headers => {'Accept': 'application/json'};
+  Future<Map<String, String>> _headers([Map<String, String>? extra]) async {
+    return {
+      'Accept': 'application/json',
+      if (await store?.readToken() case final t?) 'Authorization': 'Bearer $t',
+      ...?extra,
+    };
+  }
 
   Future<http.Response> _send(Future<http.Response> Function() call) async {
     try {
@@ -48,6 +60,7 @@ class ApiClient {
   }
 
   Future<dynamic> get(Uri uri) async {
+    final headers = await _headers();
     final response = await _send(() => _client.get(uri, headers: headers));
     if (kDebugMode) {
       log('${response.statusCode} GET $uri: ${response.body}', name: 'api');
@@ -61,9 +74,9 @@ class ApiClient {
     required Object body,
     Map<String, String>? extraHeaders,
   }) async {
-    final mergedHeaders = {...headers, ...?extraHeaders};
+    final headers = await _headers(extraHeaders);
     final response = await _send(
-      () => _client.post(uri, headers: mergedHeaders, body: body),
+      () => _client.post(uri, headers: headers, body: body),
     );
     if (kDebugMode) {
       log('${response.statusCode} POST $uri: ${response.body}', name: 'api');

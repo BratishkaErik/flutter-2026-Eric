@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:users_api/core/api/api_client.dart';
+import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/users/user_repository.dart';
 import 'package:users_api/features/users/users_model.dart';
@@ -45,11 +46,13 @@ void main() {
     final model = UsersModel(UserRepository(ApiClient(client)));
     await model.load();
     final settings = SettingsModel(null, dark: false);
+    final auth = AuthModel(null, initialToken: 'tok_test');
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: auth),
           ChangeNotifierProvider.value(value: model),
         ],
         child: const App(),
@@ -94,11 +97,13 @@ void main() {
     final model = UsersModel(UserRepository(ApiClient(client)));
     await model.load();
     final settings = SettingsModel(null, dark: false);
+    final auth = AuthModel(null, initialToken: 'tok_test');
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: auth),
           ChangeNotifierProvider.value(value: model),
         ],
         child: const App(),
