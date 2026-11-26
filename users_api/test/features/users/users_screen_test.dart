@@ -8,9 +8,43 @@ import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/users/user_repository.dart';
 import 'package:users_api/features/users/users_model.dart';
+import 'package:users_api/features/users/users_screen.dart';
 import 'package:users_api/main.dart';
 
+import '../../fakes/fake_user_repository.dart';
+
 void main() {
+  testWidgets('shows the offline view and Retry', (WidgetTester tester) async {
+    final model = UsersModel(
+      FakeUserRepository(fail: true, delay: const Duration(milliseconds: 50)),
+    );
+    await tester.runAsync(model.load);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (_) => SettingsModel(null, dark: false),
+            ),
+            ChangeNotifierProvider.value(value: model),
+          ],
+          child: const UsersScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('No connection'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.text('No connection'), findsOneWidget);
+  });
+
   testWidgets('App renders loading and users list', (
     WidgetTester tester,
   ) async {

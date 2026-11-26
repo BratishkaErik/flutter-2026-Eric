@@ -19,6 +19,16 @@ class UserDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _copyToken(BuildContext context) async {
+    final token = context.read<AuthModel>().token ?? '';
+    await Clipboard.setData(ClipboardData(text: token));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Token copied to clipboard')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final website = user.website;
@@ -55,65 +65,55 @@ class UserDetailScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Address',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const Divider(),
-                  Text('${user.address.street}, ${user.address.suite}'),
-                  Text('${user.address.city}, ${user.address.zipcode}'),
-                  Text(
-                    'Geo: (${user.address.geo.lat}, ${user.address.geo.lng})',
-                  ),
-                ],
-              ),
-            ),
+          _InfoSection(
+            title: 'Address',
+            lines: [
+              '${user.address.street}, ${user.address.suite}',
+              '${user.address.city}, ${user.address.zipcode}',
+              'Geo: (${user.address.geo.lat}, ${user.address.geo.lng})',
+            ],
           ),
           const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Company',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const Divider(),
-                  Text(
-                    user.company.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text('"${user.company.catchPhrase}"'),
-                ],
-              ),
-            ),
+          _InfoSection(
+            title: 'Company',
+            lines: [user.company.name, '"${user.company.catchPhrase}"'],
           ),
           if (kDebugMode) ...[
             const SizedBox(height: 12),
             ElevatedButton.icon(
               icon: const Icon(Icons.copy),
               label: const Text('Copy token to clipboard'),
-              onPressed: () async {
-                final token = context.read<AuthModel>().token ?? '';
-                await Clipboard.setData(ClipboardData(text: token));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Token copied to clipboard')),
-                  );
-                }
-              },
+              onPressed: () => _copyToken(context),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _InfoSection extends StatelessWidget {
+  const _InfoSection({required this.title, required this.lines});
+
+  final String title;
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const Divider(),
+            for (final line in lines) ...[
+              Text(line),
+              const SizedBox(height: 4),
+            ],
+          ],
+        ),
       ),
     );
   }

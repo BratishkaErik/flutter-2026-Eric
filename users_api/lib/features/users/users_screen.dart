@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/profile/profile_screen.dart';
 import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/settings/settings_screen.dart';
 import 'package:users_api/features/users/new_user_screen.dart';
+import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/user_detail_screen.dart';
 import 'package:users_api/features/users/users_model.dart';
 import 'package:users_api/features/users/widgets/offline_banner.dart';
+import 'package:users_api/features/users/widgets/user_tile.dart';
+import 'package:users_api/features/users/widgets/users_empty_view.dart';
+import 'package:users_api/features/users/widgets/users_error_view.dart';
+import 'package:users_api/features/users/widgets/users_filter_row.dart';
+import 'package:users_api/features/users/widgets/users_header.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -15,150 +22,107 @@ class UsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = context.watch<UsersModel>();
-    final cityFilter = context.watch<SettingsModel>().city;
-    final visibleUsers = cityFilter == null
+    final settings = context.watch<SettingsModel>();
+    final cities = m.items.map((u) => u.address.city).toSet().toList()..sort();
+    final visible = settings.city == null
         ? m.items
-        : m.items.where((u) => u.address.city == cityFilter).toList();
+        : m.items.where((u) => u.address.city == settings.city).toList();
 
-    final appBar = AppBar(
-      title: const Text('Users'),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.person),
-          onPressed: () {
-            Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-          },
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Users'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () => _push(context, const ProfileScreen()),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => _push(context, const SettingsScreen()),
+          ),
+        ],
+      ),
+      floatingActionButton: m.loading || m.error != null
+          ? null
+          : FloatingActionButton(
+              onPressed: () => _push(context, const NewUserScreen()),
+              child: const Icon(Icons.add),
+            ),
+      body: _UsersBody(
+        model: m,
+        visible: visible,
+        cities: cities,
+        selectedCity: settings.city,
+        onSelectCity: (c) => unawaited(settings.setCity(c)),
+        onOpenUser: (u) => _push(context, UserDetailScreen(user: u)),
+      ),
+    );
+  }
+
+  void _push(BuildContext context, Widget screen) {
+    unawaited(
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
+    );
+  }
+}
+
+class _UsersBody extends StatelessWidget {
+  const _UsersBody({
+    required this.model,
+    required this.visible,
+    required this.cities,
+    required this.selectedCity,
+    required this.onSelectCity,
+    required this.onOpenUser,
+  });
+
+  final UsersModel model;
+  final List<User> visible;
+  final List<String> cities;
+  final String? selectedCity;
+  final ValueChanged<String?> onSelectCity;
+  final ValueChanged<User> onOpenUser;
+
+  @override
+  Widget build(BuildContext context) {
+    if (model.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (model.error != null) {
+      return UsersErrorView(
+        error: model.error!,
+        onRetry: () => unawaited(model.load()),
+      );
+    }
+    if (visible.isEmpty) {
+      return UsersEmptyView(onRefresh: () => unawaited(model.load()));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (model.fromCache)
+          OfflineBanner(onRetry: () => unawaited(model.load())),
+        UsersHeader(count: visible.length),
+        UsersFilterRow(
+          cities: cities,
+          selectedCity: selectedCity,
+          onSelected: onSelectCity,
         ),
-        IconButton(
-          icon: const Icon(Icons.settings),
-          onPressed: () {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
-          },
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: model.load,
+            child: ListView.separated(
+              itemCount: visible.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (_, index) => UserTile(
+                user: visible[index],
+                onTap: () => onOpenUser(visible[index]),
+              ),
+            ),
+          ),
         ),
       ],
     );
-
-    if (m.loading) {
-      return Scaffold(
-        appBar: appBar,
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    final ApiException? error = m.error;
-    switch (error) {
-      case null:
-        return Scaffold(
-          appBar: appBar,
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => _openNewUserForm(context),
-            child: const Icon(Icons.add),
-          ),
-          body: Column(
-            children: [
-              if (m.fromCache) OfflineBanner(onRetry: m.load),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: m.load,
-                  child: ListView.separated(
-                    itemCount: visibleUsers.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final user = visibleUsers[index];
-                      return ListTile(
-                        title: Text(user.name),
-                        subtitle: Text('${user.email} • ${user.address.city}'),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => UserDetailScreen(user: user),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-
-      case NoConnectionException():
-        return Scaffold(
-          appBar: appBar,
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.wifi_off, size: 64, color: Colors.grey),
-                const SizedBox(height: 16),
-                const Text('No Internet Connection'),
-                const SizedBox(height: 16),
-                ElevatedButton(onPressed: m.load, child: const Text('Retry')),
-              ],
-            ),
-          ),
-        );
-
-      case NotFoundException() || UnauthorizedException():
-        return Scaffold(
-          appBar: appBar,
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, size: 64, color: Colors.amber),
-                const SizedBox(height: 16),
-                const Text('Access error or resource not found'),
-                const SizedBox(height: 16),
-                ElevatedButton(onPressed: m.load, child: const Text('Retry')),
-              ],
-            ),
-          ),
-        );
-
-      case ServerException(:final status):
-        return Scaffold(
-          appBar: appBar,
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.dns, size: 64, color: Colors.red),
-                const SizedBox(height: 16),
-                Text('Server Error ($status)'),
-                const SizedBox(height: 16),
-                ElevatedButton(onPressed: m.load, child: const Text('Retry')),
-              ],
-            ),
-          ),
-        );
-
-      case BadResponseException():
-        return Scaffold(
-          appBar: appBar,
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.bug_report, size: 64, color: Colors.orange),
-                const SizedBox(height: 16),
-                const Text('Bad response format'),
-                const SizedBox(height: 16),
-                ElevatedButton(onPressed: m.load, child: const Text('Retry')),
-              ],
-            ),
-          ),
-        );
-    }
-  }
-
-  void _openNewUserForm(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const NewUserScreen()));
   }
 }
