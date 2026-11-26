@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:users_api/features/auth/auth_model.dart';
+import 'package:users_api/features/settings/about_screen.dart';
 import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/users/users_model.dart';
 
@@ -46,6 +47,15 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About'),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+              );
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Sign out'),
