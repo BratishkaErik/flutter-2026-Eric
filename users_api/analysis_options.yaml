@@ -15,3 +15,5 @@ analyzer:
 linter:
   rules:
     unawaited_futures: true
+    avoid_print: true
+    prefer_const_constructors: true

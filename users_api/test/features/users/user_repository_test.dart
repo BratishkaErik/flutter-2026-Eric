@@ -95,6 +95,19 @@ void main() {
     expect(() => repo.getAll(), throwsA(isA<BadResponseException>()));
   });
 
+  test('getAll throws BadResponseException when geo.lat is a number', () async {
+    final badUserJson = sampleUserJson.replaceFirst(
+      '"lat": "-37.3159"',
+      '"lat": -37.3159',
+    );
+    final client = MockClient((request) async {
+      return http.Response('[$badUserJson]', 200);
+    });
+
+    final repo = HttpUserRepository(ApiClient(client));
+    expect(() => repo.getAll(), throwsA(isA<BadResponseException>()));
+  });
+
   test('create returns created user with id', () async {
     final client = MockClient((request) async {
       expect(request.url.path, equals('/users'));
