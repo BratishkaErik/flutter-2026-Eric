@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/users/user.dart';
 
@@ -10,35 +11,29 @@ class UserDetailScreen extends StatelessWidget {
 
   const UserDetailScreen({super.key, required this.user});
 
+  Future<void> _openUri(BuildContext context, Uri uri) async {
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('No app can open this')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final website = user.website;
     return Scaffold(
       appBar: AppBar(title: Text(user.name)),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'ID: ${user.id}',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Username: @${user.username}',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Email: ${user.email}',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
+            child: ListTile(
+              leading: const Icon(Icons.email),
+              title: Text(user.email),
+              subtitle: Text('ID: ${user.id} · @${user.username}'),
+              onTap: () =>
+                  _openUri(context, Uri(scheme: 'mailto', path: user.email)),
             ),
           ),
           const SizedBox(height: 12),
@@ -47,15 +42,16 @@ class UserDetailScreen extends StatelessWidget {
               leading: const Icon(Icons.phone),
               title: Text(user.phone),
               subtitle: Text('Digits: ${user.phoneDigits}'),
-              onTap: () {},
+              onTap: () =>
+                  _openUri(context, Uri(scheme: 'tel', path: user.phoneDigits)),
             ),
           ),
-          if (user.website != null)
+          if (website != null)
             Card(
               child: ListTile(
                 leading: const Icon(Icons.language),
-                title: Text(user.website!),
-                onTap: () {},
+                title: Text(website),
+                onTap: () => _openUri(context, Uri.parse('https://$website')),
               ),
             ),
           const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:users_api/core/api/api_exception.dart';
+import 'package:users_api/features/profile/profile_screen.dart';
 import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/settings/settings_screen.dart';
 import 'package:users_api/features/users/user.dart';
@@ -22,6 +23,13 @@ class UsersScreen extends StatelessWidget {
     final appBar = AppBar(
       title: const Text('Users'),
       actions: [
+        IconButton(
+          icon: const Icon(Icons.person),
+          onPressed: () {
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+          },
+        ),
         IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
