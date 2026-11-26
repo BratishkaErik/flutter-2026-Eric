@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -74,6 +75,15 @@ void main() {
 
     final repo = HttpUserRepository(ApiClient(client));
     expect(() => repo.getAll(), throwsA(isA<ServerException>()));
+  });
+
+  test('getAll throws NoConnectionException on SocketException', () async {
+    final client = MockClient((request) async {
+      throw const SocketException('down');
+    });
+
+    final repo = HttpUserRepository(ApiClient(client));
+    expect(() => repo.getAll(), throwsA(isA<NoConnectionException>()));
   });
 
   test('getAll throws BadResponseException on invalid json format', () async {

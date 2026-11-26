@@ -30,26 +30,30 @@ void main() {
   }
   ''';
 
-  test('User parses correctly from valid json', () {
-    final decoded = jsonDecode(user1Json) as Map<String, dynamic>;
-    final user = User.fromJson(decoded);
+  group('User.fromJson', () {
+    test('parses valid user 1 JSON', () {
+      final decoded = jsonDecode(user1Json) as Map<String, dynamic>;
+      final user = User.fromJson(decoded);
 
-    expect(user.id, equals(1));
-    expect(user.name, equals('Leanne Graham'));
-    expect(user.phoneDigits, equals('1770736803156442'));
-    expect(user.address.geo.lat, equals(-37.3159));
-    expect(user.address.geo.lng, equals(81.1496));
-    expect(user.company.name, equals('Romaguera-Crona'));
+      expect(user.id, equals(1));
+      expect(user.name, equals('Leanne Graham'));
+      expect(user.address.city, equals('Gwenborough'));
+      expect(user.address.geo.lat, isA<double>());
+      expect(user.address.geo.lat, equals(-37.3159));
+      expect(user.address.geo.lng, equals(81.1496));
+      expect(user.phoneDigits, equals('1770736803156442'));
+      expect(user.company.name, equals('Romaguera-Crona'));
 
-    final roundTrip = User.fromJson(user.toJson());
-    expect(roundTrip.id, equals(user.id));
-    expect(roundTrip.name, equals(user.name));
-    expect(roundTrip.address.city, equals(user.address.city));
-  });
+      final roundTrip = User.fromJson(user.toJson());
+      expect(roundTrip.id, equals(user.id));
+      expect(roundTrip.name, equals(user.name));
+      expect(roundTrip.address.city, equals(user.address.city));
+    });
 
-  test('User throws TypeError when id is not int', () {
-    final badJson = jsonDecode(user1Json) as Map<String, dynamic>;
-    badJson['id'] = '1';
-    expect(() => User.fromJson(badJson), throwsA(isA<TypeError>()));
+    test('throws TypeError when id is a String', () {
+      final badJson = jsonDecode(user1Json) as Map<String, dynamic>;
+      badJson['id'] = '1';
+      expect(() => User.fromJson(badJson), throwsA(isA<TypeError>()));
+    });
   });
 }
