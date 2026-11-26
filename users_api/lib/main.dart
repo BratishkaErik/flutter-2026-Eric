@@ -1,16 +1,38 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:users_api/core/api/api_client.dart';
+import 'package:users_api/features/settings/settings_model.dart';
 import 'package:users_api/features/users/user_repository.dart';
 import 'package:users_api/features/users/users_model.dart';
 import 'package:users_api/features/users/users_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final prefs = SharedPreferencesAsync();
+  final dark = await prefs.getBool('darkMode') ?? false;
+  final city = await prefs.getString('cityFilter');
+
+  final api = ApiClient(http.Client());
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) =>
-          UsersModel(UserRepository(ApiClient(http.Client())))..load(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => SettingsModel(prefs, dark: dark, city: city),
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final model = UsersModel(UserRepository(api));
+            unawaited(model.load());
+            return model;
+          },
+        ),
+      ],
       child: const App(),
     ),
   );
@@ -21,10 +43,19 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = context.watch<SettingsModel>().dark;
     return MaterialApp(
       title: 'Users API',
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.dark,
+        ),
         useMaterial3: true,
       ),
       home: const UsersScreen(),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:users_api/core/api/api_exception.dart';
+import 'package:users_api/features/settings/settings_model.dart';
+import 'package:users_api/features/settings/settings_screen.dart';
 import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/user_detail_screen.dart';
 import 'package:users_api/features/users/users_model.dart';
@@ -11,10 +13,28 @@ class UsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = context.watch<UsersModel>();
+    final cityFilter = context.watch<SettingsModel>().city;
+    final visibleUsers = cityFilter == null
+        ? m.items
+        : m.items.where((u) => u.address.city == cityFilter).toList();
+
+    final appBar = AppBar(
+      title: const Text('Users'),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.settings),
+          onPressed: () {
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+          },
+        ),
+      ],
+    );
 
     if (m.loading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Users')),
+        appBar: appBar,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -23,7 +43,7 @@ class UsersScreen extends StatelessWidget {
     switch (error) {
       case null:
         return Scaffold(
-          appBar: AppBar(title: const Text('Users')),
+          appBar: appBar,
           floatingActionButton: FloatingActionButton(
             onPressed: () => _openNewUserForm(context),
             child: const Icon(Icons.add),
@@ -31,10 +51,10 @@ class UsersScreen extends StatelessWidget {
           body: RefreshIndicator(
             onRefresh: m.load,
             child: ListView.separated(
-              itemCount: m.items.length,
+              itemCount: visibleUsers.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
-                final user = m.items[index];
+                final user = visibleUsers[index];
                 return ListTile(
                   title: Text(user.name),
                   subtitle: Text('${user.email} • ${user.address.city}'),
