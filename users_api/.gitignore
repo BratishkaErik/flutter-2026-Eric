@@ -53,3 +53,5 @@ app.*.map.json
 android/key.properties
 env/*.local.json
 releases/
+
+/android/build/
