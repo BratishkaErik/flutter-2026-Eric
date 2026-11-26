@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsModel extends ChangeNotifier {
-  SettingsModel(this._prefs, {required this.dark, this.city});
+  SettingsModel(this._prefs, {required this.dark, this.city, this.debugHost});
 
   final SharedPreferencesAsync? _prefs;
   bool dark;
   String? city;
+  String? debugHost;
 
   Future<void> setDark(bool value) async {
     if (dark == value) return;
@@ -23,6 +24,19 @@ class SettingsModel extends ChangeNotifier {
       await _prefs?.remove('cityFilter');
     } else {
       await _prefs?.setString('cityFilter', value);
+    }
+  }
+
+  Future<void> setDebugHost(String? value) async {
+    final trimmed = value?.trim();
+    final normalized = (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    if (debugHost == normalized) return;
+    debugHost = normalized;
+    notifyListeners();
+    if (normalized == null) {
+      await _prefs?.remove('debugApiHost');
+    } else {
+      await _prefs?.setString('debugApiHost', normalized);
     }
   }
 }

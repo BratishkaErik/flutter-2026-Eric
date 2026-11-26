@@ -2,6 +2,15 @@
 
 Users REST client built with Flutter.
 
+## Running & Building
+
+```bash
+flutter run
+flutter run --dart-define=USE_FAKES=true
+flutter run --dart-define-from-file=env/local.json
+flutter build apk --release --dart-define-from-file=env/prod.json
+```
+
 ## Verification
 
 ```

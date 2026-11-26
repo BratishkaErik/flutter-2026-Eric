@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:users_api/core/env.dart';
 import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/settings/about_screen.dart';
 import 'package:users_api/features/settings/settings_model.dart';
@@ -7,6 +9,47 @@ import 'package:users_api/features/users/users_model.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _showHostDialog(
+    BuildContext context,
+    SettingsModel settings,
+  ) async {
+    final controller = TextEditingController(
+      text: settings.debugHost ?? Env.host,
+    );
+    final result = await showDialog<String?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Developer: API host'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            labelText: 'Host',
+            hintText: Env.host,
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(''),
+            child: const Text('Reset'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result != null) {
+      await settings.setDebugHost(result);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +90,13 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
+          if (kDebugMode)
+            ListTile(
+              leading: const Icon(Icons.developer_mode),
+              title: const Text('Developer: API host'),
+              subtitle: Text(settings.debugHost ?? Env.host),
+              onTap: () => _showHostDialog(context, settings),
+            ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('About'),

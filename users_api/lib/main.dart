@@ -1,13 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:users_api/core/api/api_client.dart';
+import 'package:users_api/core/env.dart';
 import 'package:users_api/core/storage/secure_store.dart';
 import 'package:users_api/features/auth/auth_model.dart';
 import 'package:users_api/features/auth/login_screen.dart';
 import 'package:users_api/features/settings/settings_model.dart';
+import 'package:users_api/features/users/fake_user_repository.dart';
 import 'package:users_api/features/users/user_repository.dart';
 import 'package:users_api/features/users/users_cache.dart';
 import 'package:users_api/features/users/users_model.dart';
@@ -19,20 +22,30 @@ Future<void> main() async {
   final prefs = SharedPreferencesAsync();
   final dark = await prefs.getBool('darkMode') ?? false;
   final city = await prefs.getString('cityFilter');
+  final debugHost = kDebugMode ? await prefs.getString('debugApiHost') : null;
+  final apiHost = (debugHost != null && debugHost.isNotEmpty)
+      ? debugHost
+      : Env.host;
 
   const store = SecureStore();
   final token = await store.readToken();
 
-  final api = ApiClient.create(store: store);
+  final api = ApiClient.create(store: store, host: apiHost);
   final cache = UsersCache();
-  final UserRepository repo = HttpUserRepository(api, cache: cache);
-  // final UserRepository repo = FakeUserRepository();
+  final UserRepository repo = Env.useFakes
+      ? FakeUserRepository()
+      : HttpUserRepository(api, cache: cache);
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => SettingsModel(prefs, dark: dark, city: city),
+          create: (_) => SettingsModel(
+            prefs,
+            dark: dark,
+            city: city,
+            debugHost: debugHost,
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => AuthModel(store, initialToken: token),
