@@ -3,3 +3,8 @@
 .dart_tool/
 # Widget Preview related
 .widget_preview/
+*.jks
+*.keystore
+**/key.properties
+**/env/*.local.json
+releases/
